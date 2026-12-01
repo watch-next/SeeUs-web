@@ -1,16 +1,90 @@
-<!DOCTYPE html>
-<html>
-
-<head>
+<!DOCTYPE html><html><head>
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="SeeUs - Discover movies and TV shows">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="SeeUs">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" href="icons/Icon-180.png">
   <link rel="icon" type="image/png" href="favicon.png">
   <title>SeeUs</title>
+    
+  
+  <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
+  
+  
+  <style id="splash-screen-style">
+    html {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      min-height: 100%;
+      background-color: #02031A;
+          background-size: 100% 100%;
+    }
+
+    .center {
+      margin: 0;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      -ms-transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%);
+    }
+
+    .contain {
+      display:block;
+      width:100%; height:100%;
+      object-fit: contain;
+    }
+
+    .stretch {
+      display:block;
+      width:100%; height:100%;
+    }
+
+    .cover {
+      display:block;
+      width:100%; height:100%;
+      object-fit: cover;
+    }
+
+    .bottom {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      -ms-transform: translate(-50%, 0);
+      transform: translate(-50%, 0);
+    }
+
+    .bottomLeft {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+    }
+
+    .bottomRight {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+    }
+  </style>
+  <script id="splash-screen-script">
+    function removeSplashFromWeb() {
+      document.getElementById("splash")?.remove();
+      document.getElementById("splash-branding")?.remove();
+      document.body.style.background = "transparent";
+    }
+  </script>
+</head><body>
+  <picture id="splash">
+      <source srcset="splash/img/light-1x.png 1x, splash/img/light-2x.png 2x, splash/img/light-3x.png 3x, splash/img/light-4x.png 4x" media="(prefers-color-scheme: light)">
+      <source srcset="splash/img/dark-1x.png 1x, splash/img/dark-2x.png 2x, splash/img/dark-3x.png 3x, splash/img/dark-4x.png 4x" media="(prefers-color-scheme: dark)">
+      <img class="center" aria-hidden="true" src="splash/img/light-1x.png" alt="">
+  </picture>
+  
 
 
   <style id="splash-screen-style">
@@ -124,37 +198,11 @@
     Slot IDs themselves are configured in lib/core/ads/ad_slot.dart,
     not in this file.
   -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7916033089968965"
-    crossorigin="anonymous"></script>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-P7TRDH3DZE"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
+  <script async="" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-YOUR_PUBLISHER_ID" crossorigin="anonymous"></script>
 
-    gtag('config', 'G-P7TRDH3DZE');
-  </script>
-</head>
 
-<body>
-  <picture id="splash">
-    <source srcset="
-      splash/img/light-1x.png 1x,
-      splash/img/light-2x.png 2x,
-      splash/img/light-3x.png 3x,
-      splash/img/light-4x.png 4x
-    " media="(prefers-color-scheme: light)">
 
-    <source srcset="
-      splash/img/dark-1x.png 1x,
-      splash/img/dark-2x.png 2x,
-      splash/img/dark-3x.png 3x,
-      splash/img/dark-4x.png 4x
-    " media="(prefers-color-scheme: dark)">
-
-    <img class="contain" aria-hidden="true" src="splash/img/light-1x.png" alt="">
-  </picture>
+  
 
 
 
@@ -167,7 +215,105 @@
   <flutter-view></flutter-view>
   <script src="flutter_bootstrap.js" async=""></script>
 
+  <!-- SeeUs custom service worker (Phase 3): static shell caching only.
+       Does not interfere with Flutter's generated flutter_service_worker.js,
+       which self-unregisters and performs no caching. -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/seeus-service-worker.js', { scope: '/' })
+          .then((registration) => {
+            console.log('[SeeUs SW] Service worker registered:', registration.scope);
+          })
+          .catch((error) => {
+            console.warn('[SeeUs SW] Service worker registration failed:', error);
+          });
+      });
+    }
+  </script>
 
-</body>
+  <!-- SeeUs offline indicator (Phase 3.1): discreet connection-status banner.
+       Shows when the browser goes offline, and a brief recovery message when
+       connectivity returns. Hidden by default; never blocks Flutter rendering. -->
+  <div id="seeus-offline-banner" style="
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background-color: #02031A;
+    color: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    padding: 6px 12px;
+    text-align: center;
+    z-index: 2147483647;
+    box-sizing: border-box;
+  ">
+    <span id="seeus-offline-message">Você está offline. Algumas funções podem não estar disponíveis.</span>
+  </div>
 
-</html>
+  <script>
+    (function () {
+      var banner = document.getElementById('seeus-offline-banner');
+      var message = document.getElementById('seeus-offline-message');
+      var recoveryTimer = null;
+
+      function showBanner(text, isRecovery) {
+        if (!banner || !message) return;
+        if (recoveryTimer) {
+          clearTimeout(recoveryTimer);
+          recoveryTimer = null;
+        }
+        message.textContent = text;
+        banner.style.display = 'block';
+        if (isRecovery) {
+          // Auto-hide recovery confirmation after 3 seconds.
+          recoveryTimer = setTimeout(hideBanner, 3000);
+        }
+      }
+
+      function hideBanner() {
+        if (!banner) return;
+        banner.style.display = 'none';
+        if (recoveryTimer) {
+          clearTimeout(recoveryTimer);
+          recoveryTimer = null;
+        }
+      }
+
+      function handleOffline() {
+        showBanner('Você está offline. Algumas funções podem não estar disponíveis.', false);
+        console.log('[SeeUs Offline] Browser reports no network connection.');
+      }
+
+      function handleOnline() {
+        showBanner('Conexão restabelecida.', true);
+        console.log('[SeeUs Offline] Browser reports network connection restored.');
+      }
+
+      // Avoid duplicate listeners if the script runs more than once.
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', handleOnline);
+      window.addEventListener('offline', handleOffline);
+      window.addEventListener('online', handleOnline);
+
+      // Initialize based on current connectivity state.
+      if (!navigator.onLine) {
+        handleOffline();
+      }
+
+      // Clean up listeners on page unload.
+      window.addEventListener('unload', function () {
+        window.removeEventListener('offline', handleOffline);
+        window.removeEventListener('online', handleOnline);
+        if (recoveryTimer) clearTimeout(recoveryTimer);
+      });
+    })();
+  </script>
+
+
+
+
+</body></html>
